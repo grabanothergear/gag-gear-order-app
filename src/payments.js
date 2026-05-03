@@ -16,6 +16,10 @@ export function calculatePayment({ offering, plan, extraNight }) {
   const base = Number(offering.price || 2500);
   const deposit = Number(offering.deposit || 500);
   const addon = extraNight ? Number(offering.addOn?.price || 250) : 0;
+  const installments = Array.isArray(offering.installments) ? offering.installments : [];
+  const installmentDescription = installments.length
+    ? installments.map((amount) => dollars(amount)).join(", ")
+    : dollars(base - deposit);
   const total = base + addon;
 
   if (plan === "full") {
@@ -49,7 +53,7 @@ export function calculatePayment({ offering, plan, extraNight }) {
     amountToday: deposit + addon,
     amountPaidAfterCheckout: deposit + addon,
     statusAfterCheckout: "Installment Active",
-    description: `${dollars(deposit + addon)} today, then $667, $667, and $666`
+    description: `${dollars(deposit + addon)} today, then ${installmentDescription}`
   };
 }
 

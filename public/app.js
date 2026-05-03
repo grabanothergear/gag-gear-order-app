@@ -66,13 +66,17 @@
 
   function pickOption(choice, full) {
     const offering = state.offering || {};
+    const registration = offering.registration || {};
+    const optionWord = registration.optionWord || "weekend";
     const options = offering.dateOptions || [];
     const yesForm = $('#screen-yes form');
     const weekendText = $("#yes-weekend-text");
+    const optionOneChoice = choice === "yes-option-one" || choice === "yes-july";
+    const optionTwoChoice = choice === "yes-option-two" || choice === "yes-august";
 
-    if (choice === "yes-july" || choice === "yes-august" || choice === "yes-either") {
+    if (optionOneChoice || optionTwoChoice || choice === "yes-either") {
       const responseType = choice === "yes-either" ? "Yes Alternate" : "Yes Primary";
-      const weekendChoice = choice === "yes-august" ? "Option 2" : choice === "yes-either" ? "Either" : "Option 1";
+      const weekendChoice = optionTwoChoice ? "Option 2" : choice === "yes-either" ? "Either" : "Option 1";
       const flexOk = choice === "yes-either" ? "true" : "false";
       if (yesForm) {
         yesForm.responseType.value = responseType;
@@ -85,12 +89,12 @@
           notes.name = "wayneNotes";
           yesForm.appendChild(notes);
         }
-        notes.value = full ? "Submitted from a full-weekend waitlist state." : "";
+        notes.value = full ? `Submitted from a full-${optionWord} waitlist state.` : "";
       }
       if (weekendText) {
-        if (choice === "yes-either") weekendText.textContent = "Either weekend";
-        if (choice === "yes-july") weekendText.textContent = options[0]?.display || "Weekend One";
-        if (choice === "yes-august") weekendText.textContent = options[1]?.display || "Weekend Two";
+        if (choice === "yes-either") weekendText.textContent = `Either ${optionWord}`;
+        if (optionOneChoice) weekendText.textContent = options[0]?.display || "Option One";
+        if (optionTwoChoice) weekendText.textContent = options[1]?.display || "Option Two";
       }
       showScreen("yes");
       return;
@@ -156,12 +160,16 @@
     const base = Number(offering.price || 2500);
     const deposit = Number(offering.deposit || 500);
     const addon = extraNight ? Number(offering.addOn?.price || 250) : 0;
+    const installments = Array.isArray(offering.installments) ? offering.installments : [];
+    const installmentText = installments.length
+      ? `Then ${installments.map(money).join(", ")}`
+      : `${money(base - deposit)} due later`;
     const total = base + addon;
     if (plan === "full") return { plan, extraNight, total, due: total, subtext: "Paid in full" };
     if (plan === "deposit-at-event") {
       return { plan, extraNight, total, due: deposit + addon, subtext: `${money(base - deposit)} due at check-in` };
     }
-    return { plan, extraNight, total, due: deposit + addon, subtext: "Then $667, $667, and $666" };
+    return { plan, extraNight, total, due: deposit + addon, subtext: installmentText };
   }
 
   function updatePaymentSummary() {
@@ -169,8 +177,8 @@
     if (!summary) return;
     const payment = currentPayment();
     summary.innerHTML = `
-      <div class="summary-row"><span>Reunion Weekend</span><span>${money(state.offering?.price || 2500)}</span></div>
-      ${payment.extraNight ? `<div class="summary-row"><span>Extra night</span><span>${money(state.offering?.addOn?.price || 250)}</span></div>` : ""}
+      <div class="summary-row"><span>${state.offering?.name || "Gear Order"}</span><span>${money(state.offering?.price || 2500)}</span></div>
+      ${payment.extraNight ? `<div class="summary-row"><span>${state.offering?.addOn?.label || "Add-on"}</span><span>${money(state.offering?.addOn?.price || 250)}</span></div>` : ""}
       <div class="summary-row total"><span>Total</span><span>${money(payment.total)}</span></div>
       <div class="summary-row due"><span>Due today</span><span>${money(payment.due)}</span></div>
       <div class="summary-row"><span>${payment.subtext}</span><span></span></div>

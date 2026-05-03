@@ -82,17 +82,24 @@ export async function syncFolk(order) {
 }
 
 export function folkTags(order) {
+  const eventTag = `GearOrder-${slugTag(order.slug || "unknown-event")}`;
   const map = {
-    "Soft RSVP": "LI-Reunion-SoftRSVP",
-    "Quiet Cost": "LI-Reunion-Scholarship-Pending",
-    "Sponsor Pledge": "LI-Reunion-Sponsor-Pledged",
-    Question: "LI-Reunion-Question",
-    Declined: "LI-Reunion-Decline-2026",
-    "Deposit Paid": "LI-Reunion-Confirmed",
-    "Paid in Full": "LI-Reunion-Paid-Full",
-    "Payment Issue": "LI-Reunion-Payment-Issue"
+    "Soft RSVP": "SoftRSVP",
+    "Quiet Cost": "Scholarship-Pending",
+    "Sponsor Pledge": "Sponsor-Pledged",
+    Question: "Question",
+    Declined: "Declined",
+    "Deposit Paid": "Confirmed",
+    "Paid in Full": "Paid-Full",
+    "Payment Issue": "Payment-Issue"
   };
-  return [map[order.status] || "LI-Reunion-Unknown"];
+  return [eventTag, `${eventTag}-${map[order.status] || "Unknown"}`];
+}
+
+function slugTag(value) {
+  return String(value)
+    .replace(/[^a-z0-9]+/gi, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 export async function notifyWayne(order, message) {

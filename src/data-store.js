@@ -21,13 +21,14 @@ export async function listOfferings() {
   if (useNotion()) {
     try {
       const offerings = await queryOfferings();
-      if (offerings.length) return offerings;
+      if (offerings.length) return offerings.map(enrichOffering);
     } catch (error) {
       if (config.dataMode === "notion") throw error;
       console.warn("Notion offerings unavailable, using local fallback:", error.message);
     }
   }
-  return readJson(OFFERINGS_PATH, []);
+  const offerings = await readJson(OFFERINGS_PATH, []);
+  return offerings.map(enrichOffering);
 }
 
 export async function getOfferingBySlug(slug) {
@@ -148,10 +149,10 @@ export async function updateOrder(orderId, patch) {
   return updated || findOrderById(orderId);
 }
 
-export function buildOrderName(order) {
+export function buildOrderName(order, offering = null) {
   const his = order.hisName || order.name || "Guest";
   const her = order.herName ? ` + ${order.herName}` : "";
-  return `${his}${her} - Living Influence Reunion`;
+  return `${his}${her} - ${offering?.name || "Gear Order"}`;
 }
 
 export function orderStatusForResponse(responseType) {

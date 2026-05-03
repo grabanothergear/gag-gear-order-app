@@ -19,6 +19,7 @@ import { calculatePayment, createCheckoutSession, planLabel, verifyStripeSignatu
 import { createAdminToken, createPaymentToken, verifyAdminToken, verifyPaymentToken } from "./src/tokens.js";
 import {
   cookieValue,
+  escapeHtml,
   html,
   json,
   normalizeBool,
@@ -57,7 +58,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === "GET" && url.pathname === "/") {
-      return redirect(res, "/gear/living-influence-reunion/rsvp");
+      return redirect(res, "/sponsored-events");
     }
 
     if (req.method === "GET" && url.pathname === "/healthz") {
@@ -201,12 +202,12 @@ async function handleOrderEndpoint(req, res, pathname) {
       declineNote: clean(body.declineNote),
       futureEventsOptIn: normalizeBool(body.futureEventsOptIn),
       wayneNotes: clean(body.wayneNotes || sponsorNote(status, sponsorAmount, body.note)),
-      name: buildOrderName({ hisName: clean(body.hisName), herName: clean(body.herName), email: clean(body.email) })
+      name: buildOrderName({ hisName: clean(body.hisName), herName: clean(body.herName), email: clean(body.email) }, offering)
     },
     offering
   );
 
-  await runSoftIntegrations(order).catch((error) => console.warn("Integration warning:", error.message));
+  await runSoftIntegrations(order, offering).catch((error) => console.warn("Integration warning:", error.message));
   return json(res, 200, { ok: true, order });
 }
 
@@ -225,11 +226,55 @@ function sponsorNote(status, sponsorAmount, note) {
   return parts.join(" - ");
 }
 
-async function runSoftIntegrations(order) {
+async function runSoftIntegrations(order, offering) {
   await syncFolk(order);
+  await sendSignupEmails(order, offering);
   if (["Question", "Quiet Cost", "Sponsor Pledge"].includes(order.status)) {
     await notifyWayne(order, `${order.status}: ${order.name || order.email || "new response"}`);
   }
+}
+
+async function sendSignupEmails(order, offering) {
+  const summary = signupSummary(order, offering);
+  await sendEmail({
+    to: config.adminEmail,
+    subject: `New ${offering.name} Gear Order: ${order.status}`,
+    text: summary,
+    html: `<p>${escapeHtml(summary).replaceAll("\n", "<br>")}</p>`
+  });
+
+  if (!order.email) return;
+  const contact = offering.registration?.contactLabel || "Wayne and Terina";
+  const option = selectedDateOption(order, offering);
+  const receipt = [
+    `${contact} received your ${offering.name} Gear Order.`,
+    `Response: ${order.status}`,
+    `Selected ${offering.registration?.optionWord || "date"}: ${option}`,
+    "No payment has been processed. We will follow up personally with next steps."
+  ].join("\n");
+  await sendEmail({
+    to: order.email,
+    subject: `We received your ${offering.name} Gear Order`,
+    text: receipt,
+    html: `<p>${escapeHtml(receipt).replaceAll("\n", "<br>")}</p>`
+  });
+}
+
+function signupSummary(order, offering) {
+  const option = selectedDateOption(order, offering);
+  return [
+    `Event: ${offering.name}`,
+    `Name: ${order.name || order.hisName || order.email || "Unnamed"}`,
+    `Status: ${order.status}`,
+    `Selected ${offering.registration?.optionWord || "date"}: ${option}`,
+    order.email ? `Email: ${order.email}` : "",
+    order.phone ? `Phone: ${order.phone}` : "",
+    order.questionText ? `Note: ${order.questionText}` : "",
+    order.declineNote ? `Decline note: ${order.declineNote}` : "",
+    order.wayneNotes ? `Wayne notes: ${order.wayneNotes}` : ""
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 async function handleCheckout(req, res) {
@@ -316,13 +361,35 @@ async function handleStripeWebhook(req, res) {
 
 async function sendConfirmationEmail({ order, offering, payment }) {
   if (!order.email) return;
-  const weekend = order.weekendChoice === "Option 2" ? offering.dateOptions[1].display : offering.dateOptions[0].display;
+  const option = selectedDateOption(order, offering);
+  const contact = offering.registration?.contactLabel || "Wayne and Terina";
+  const fallback = `${contact} has you confirmed for ${option}. Your plan is ${payment.description}. We will send final details as the date gets closer.`;
+  const message = renderTemplate(offering.confirmationEmailTemplate || fallback, {
+    weekend_choice: option,
+    option_choice: option,
+    plan_description: payment.description,
+    offering_name: offering.name,
+    contact_label: contact
+  });
   await sendEmail({
     to: order.email,
-    subject: "Your Living Influence Reunion Gear Order",
-    text: `Wayne and Terina have you confirmed for ${weekend}. Your plan is ${payment.description}.`,
-    html: `<p>Wayne and Terina have you confirmed for <strong>${weekend}</strong>.</p><p>Your plan is ${payment.description}.</p><p>We will send final arrival details as the weekend gets closer.</p>`
+    subject: `Your ${offering.name} Gear Order`,
+    text: message,
+    html: `<p>${escapeHtml(message)}</p>`
   });
+}
+
+function selectedDateOption(order, offering) {
+  if (order.weekendChoice === "Either") return `Either ${offering.registration?.optionWord || "weekend"}`;
+  const chosen = offering.dateOptions?.find((option) => option.key === order.weekendChoice);
+  return chosen?.display || offering.dateOptions?.[0]?.display || "the selected date";
+}
+
+function renderTemplate(template, values) {
+  return Object.entries(values).reduce(
+    (text, [key, value]) => text.replaceAll(`{{${key}}}`, String(value || "")),
+    String(template || "")
+  );
 }
 
 async function handleAdminLogin(req, res) {
@@ -359,7 +426,8 @@ async function handleAdmin(req, res, url) {
   if (!verified.ok) return redirect(res, "/gear/admin/login");
 
   const offerings = await listOfferings();
-  const offering = offerings.find((item) => item.slug === "living-influence-reunion") || offerings[0];
+  const selectedSlug = url.searchParams.get("slug") || "";
+  const offering = offerings.find((item) => item.slug === selectedSlug) || offerings[0];
   const orders = await listOrders(offering.slug, offering.notionPageId);
   const counts = summarizeOrders(orders, offering);
   const groups = adminGroups(orders);
@@ -375,15 +443,16 @@ async function handleSendPaymentLink(req, res) {
   const order = await findOrderById(body.orderId);
   if (!order) return json(res, 404, { ok: false, error: "Order not found" });
   const slug = order.slug || "living-influence-reunion";
+  const offering = await getOfferingBySlug(slug);
   const token = createPaymentToken({ orderId: order.id, slug });
   const link = `${config.baseUrl}/gear/${slug}/pay?token=${encodeURIComponent(token)}`;
   await updateOrder(order.id, { wayneNotes: `Payment link created: ${link}` });
   if (order.email) {
     await sendEmail({
       to: order.email,
-      subject: "Your Living Influence Reunion Gear Order link",
+      subject: `Your ${offering?.name || "Gear Order"} link`,
       text: `Here is your secure Gear Order link: ${link}`,
-      html: `<p>Here is your secure Living Influence Reunion Gear Order link:</p><p><a href="${link}">${link}</a></p>`
+      html: `<p>Here is your secure ${escapeHtml(offering?.name || "Gear Order")} Gear Order link:</p><p><a href="${link}">${link}</a></p>`
     }).catch((error) => console.warn("Payment link email warning:", error.message));
   }
   return json(res, 200, { ok: true, link });

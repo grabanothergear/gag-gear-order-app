@@ -29,27 +29,63 @@ ${dataScript(data)}
 </html>`;
 }
 
+function registrationFor(offering = {}) {
+  return {
+    participantMode: "couple",
+    primaryNameLabel: "His Name",
+    secondaryNameLabel: "Her Name",
+    secondaryEnabled: true,
+    joinSectionLabel: "Yes, count us in",
+    askTitle: "Let us know where you land.",
+    askSubtitle: "No payment yet. Just a check-in, then we follow up personally.",
+    quietTitle: "Yes - but we need to talk about cost",
+    quietSubtitle: "Tell us quietly. We will find a way for you to be there.",
+    sponsorTitle: "Yes - and we would like to sponsor another couple",
+    sponsorSubtitle: "Help bring someone who could not otherwise come.",
+    questionTitle: "I have a question first",
+    declineTitle: "No - cannot make either weekend",
+    optionWord: "weekend",
+    capacityUnit: "couples",
+    minimumPhrase: `${offering.capacityMin || 6} couples minimum`,
+    caption: "For the couples who walked the Wilderness together, come back to the mountains.",
+    contactLabel: "Wayne and Terina",
+    ...offering.registration
+  };
+}
+
 function hero(offering, eyebrow = "Save<span class=\"dot\"></span>The<span class=\"dot\"></span>Date") {
+  const subtitle = offering.subtitle || offering.offeringType || "Hosted by Grab Another Gear";
   return `<div class="hero">
     <div class="eyebrow">${eyebrow}</div>
     <div class="hero-preheading">${e(offering.preheading)}</div>
     <h1 class="hero-title">${e(offering.heroTitle || "Reunion")}</h1>
-    <p class="hero-feat"><span class="with">a couples gathering with</span> <strong>Bill Thrall</strong></p>
+    <p class="hero-feat"><span class="with">${e(subtitle)}</span></p>
     <p class="hero-loc">at ${e(offering.location || "Petty Creek Mountain Ranch")}</p>
   </div>`;
 }
 
-function streams() {
+function labelWithTm(label) {
+  if (String(label).toLowerCase() !== "grab another gear") return e(label);
+  return `${e(label)}<span class="tm">&trade;</span>`;
+}
+
+function streams(offering) {
+  const items = offering.streams?.length
+    ? offering.streams
+    : [
+        { label: offering.track || "Grab Another Gear", teacher: offering.offeringType || "" },
+        { label: "Petty Creek Mountain Ranch", teacher: offering.location || "" }
+      ];
   return `<div class="streams">
-    <div class="stream">
-      <div class="stream-label">Living Influence</div>
-      <div class="stream-teacher">with Bill Thrall</div>
-    </div>
-    <div class="stream-divider"></div>
-    <div class="stream">
-      <div class="stream-label">Grab Another Gear<span class="tm">&trade;</span></div>
-      <div class="stream-teacher">with Wayne &amp; Terina Williams</div>
-    </div>
+    ${items
+      .map(
+        (item, index) => `${index ? '<div class="stream-divider"></div>' : ""}
+        <div class="stream">
+          <div class="stream-label">${labelWithTm(item.label)}</div>
+          <div class="stream-teacher">${e(item.teacher)}</div>
+        </div>`
+      )
+      .join("")}
   </div>`;
 }
 
@@ -87,74 +123,82 @@ function iconFor(tone) {
 
 export function rsvpPage(offering, counts) {
   const [w1, w2] = offering.dateOptions;
+  const reg = registrationFor(offering);
+  const optionWord = reg.optionWord || "weekend";
+  const meOrUs = reg.participantMode === "individual" ? "me" : "us";
+  const ourOrMy = reg.participantMode === "individual" ? "my" : "our";
   const body = `<main class="frame">
     <section class="screen active" id="screen-landing">
       <article class="paper">
         ${hero(offering)}
-        ${streams()}
+        ${streams(offering)}
         ${datePills(offering)}
         <div class="ask">
           <div class="ask-eyebrow">Will You Join Us?</div>
-          <div class="ask-title">Let us know where you land.</div>
-          <div class="ask-sub">No payment yet. Just a check-in, then we follow up personally.</div>
+          <div class="ask-title">${e(reg.askTitle)}</div>
+          <div class="ask-sub">${e(reg.askSubtitle)}</div>
         </div>
         <div class="options">
-          <div class="section-label">Yes, count us in</div>
+          <div class="section-label">${e(reg.joinSectionLabel)}</div>
           ${optionButton({
-            id: "yes-july",
+            id: "yes-option-one",
             tone: "yes",
-            title: counts.optionOneFull ? `${e(w1.label)} - Waitlist` : `Yes - ${e(w1.display)} only`,
-            subtitle: counts.optionOneFull ? "This weekend is full, but we can hold your place in line." : `${e(w2.display)} does not work for us.`,
+            title: counts.optionOneFull ? `${e(w1.label)} - Waitlist` : `Yes - ${e(w1.display)}`,
+            subtitle: counts.optionOneFull
+              ? `This ${e(optionWord)} is full, but we can hold ${e(ourOrMy)} place in line.`
+              : `${e(w2.display)} does not work for ${e(meOrUs)}.`,
             full: counts.optionOneFull
           })}
           ${optionButton({
-            id: "yes-august",
+            id: "yes-option-two",
             tone: "yes",
-            title: counts.optionTwoFull ? `${e(w2.label)} - Waitlist` : `Yes - ${e(w2.display)} only`,
-            subtitle: counts.optionTwoFull ? "This weekend is full, but we can hold your place in line." : `${e(w1.display)} does not work for us.`,
+            title: counts.optionTwoFull ? `${e(w2.label)} - Waitlist` : `Yes - ${e(w2.display)}`,
+            subtitle: counts.optionTwoFull
+              ? `This ${e(optionWord)} is full, but we can hold ${e(ourOrMy)} place in line.`
+              : `${e(w1.display)} does not work for ${e(meOrUs)}.`,
             full: counts.optionTwoFull
           })}
           ${optionButton({
             id: "yes-either",
             tone: "yes",
-            title: "Yes - either weekend works",
-            subtitle: "We are flexible. Whichever weekend opens, we are in."
+            title: `Yes - either ${e(optionWord)} works`,
+            subtitle: `Flexible. Whichever ${e(optionWord)} opens, ${reg.participantMode === "individual" ? "I am" : "we are"} in.`
           })}
           <div class="section-label">A quiet word</div>
           ${optionButton({
             id: "quiet-cost",
             tone: "quiet",
-            title: "Yes - but we need to talk about cost",
-            subtitle: "Tell us quietly. We will find a way for you to be there.",
+            title: e(reg.quietTitle),
+            subtitle: e(reg.quietSubtitle),
             privateTag: true
           })}
           ${optionButton({
             id: "sponsor",
             tone: "sponsor",
-            title: "Yes - and we would like to sponsor another couple",
-            subtitle: "Help bring someone who could not otherwise come.",
+            title: e(reg.sponsorTitle),
+            subtitle: e(reg.sponsorSubtitle),
             privateTag: true
           })}
           <div class="section-label">Other</div>
           ${optionButton({
             id: "question",
             tone: "q",
-            title: "I have a question first",
-            subtitle: "Send a note to Wayne and Terina."
+            title: e(reg.questionTitle),
+            subtitle: `Send a note to ${e(reg.contactLabel)}.`
           })}
           ${optionButton({
             id: "no",
             tone: "no",
-            title: "No - cannot make either weekend",
-            subtitle: "Neither July nor August works. Stay in touch about future gatherings."
+            title: e(reg.declineTitle),
+            subtitle: `Stay in touch about future ${e(offering.track || "Grab Another Gear")} gatherings.`
           })}
         </div>
         <div class="cohort-note">
-          This gathering runs with <span class="em">six couples minimum</span> per weekend.<br>
-          Current soft count: ${counts.optionOne}/${offering.capacityMax} for ${e(w1.label)} and ${counts.optionTwo}/${offering.capacityMax} for ${e(w2.label)}.
+          This Gear Order is built for <span class="em">${e(reg.minimumPhrase)}</span>.<br>
+          Current soft count: ${counts.optionOne}/${offering.capacityMax} ${e(reg.capacityUnit)} for ${e(w1.label)} and ${counts.optionTwo}/${offering.capacityMax} ${e(reg.capacityUnit)} for ${e(w2.label)}.
         </div>
       </article>
-      <p class="caption">For the couples who walked the Wilderness together, come back to the mountains.</p>
+      <p class="caption">${e(reg.caption)}</p>
     </section>
 
     ${yesForm(offering)}
@@ -162,7 +206,7 @@ export function rsvpPage(offering, counts) {
     ${sponsorForm(offering)}
     ${questionForm(offering)}
     ${declineForm(offering)}
-    ${thanksScreens()}
+    ${thanksScreens(offering)}
   </main>`;
 
   return layout({
@@ -177,28 +221,36 @@ function backButton(label = "Back") {
   return `<button class="back" type="button" data-screen="landing">&larr; ${label}</button>`;
 }
 
-function sharedCoupleFields() {
-  return `<div class="field-row">
-    <div class="field">
-      <label class="field-label" for="hisName">His Name</label>
-      <input id="hisName" name="hisName" class="field-input" autocomplete="given-name" placeholder="First and last">
-    </div>
-    <div class="field">
-      <label class="field-label" for="herName">Her Name</label>
-      <input id="herName" name="herName" class="field-input" autocomplete="given-name" placeholder="First and last">
-    </div>
+function participantFields(offering, options = {}) {
+  const reg = registrationFor(offering);
+  const prefix = options.prefix || "contact";
+  const primaryLabel = options.primaryLabel || reg.primaryNameLabel || "Your Name";
+  const secondaryLabel = options.secondaryLabel || reg.secondaryNameLabel || "Second Name";
+  const primary = `<div class="field">
+      <label class="field-label" for="${e(prefix)}-hisName">${e(primaryLabel)}</label>
+      <input id="${e(prefix)}-hisName" name="hisName" class="field-input" autocomplete="name" placeholder="First and last">
+    </div>`;
+  const secondary =
+    reg.secondaryEnabled === false
+      ? ""
+      : `<div class="field">
+      <label class="field-label" for="${e(prefix)}-herName">${e(secondaryLabel)}</label>
+      <input id="${e(prefix)}-herName" name="herName" class="field-input" autocomplete="name" placeholder="First and last">
+    </div>`;
+  return `${secondary ? `<div class="field-row">${primary}${secondary}</div>` : primary}
+  <div class="field">
+    <label class="field-label" for="${e(prefix)}-email">Email</label>
+    <input id="${e(prefix)}-email" name="email" type="email" class="field-input" autocomplete="email" placeholder="you@email.com">
   </div>
   <div class="field">
-    <label class="field-label" for="email">Email</label>
-    <input id="email" name="email" type="email" class="field-input" autocomplete="email" placeholder="you@email.com">
-  </div>
-  <div class="field">
-    <label class="field-label" for="phone">Mobile</label>
-    <input id="phone" name="phone" type="tel" class="field-input" autocomplete="tel" placeholder="(555) 555-5555">
+    <label class="field-label" for="${e(prefix)}-phone">Mobile</label>
+    <input id="${e(prefix)}-phone" name="phone" type="tel" class="field-input" autocomplete="tel" placeholder="(555) 555-5555">
   </div>`;
 }
 
 function yesForm(offering) {
+  const reg = registrationFor(offering);
+  const optionWord = reg.optionWord || "weekend";
   return `<section class="screen" id="screen-yes">
     <article class="paper">
       ${backButton("Change my answer")}
@@ -209,29 +261,30 @@ function yesForm(offering) {
         <input type="hidden" name="responseType" value="Yes Primary">
         <input type="hidden" name="weekendChoice" value="Option 1">
         <input type="hidden" name="flexOk" value="false">
-        ${sharedCoupleFields()}
+        ${participantFields(offering, { prefix: "yes" })}
         <div class="field">
           <label class="field-label" for="yes-note">Anything you want us to know?</label>
-          <textarea id="yes-note" name="note" class="field-textarea" placeholder="Optional: dietary needs, travel notes, who you would love to see there."></textarea>
+          <textarea id="yes-note" name="note" class="field-textarea" placeholder="Optional: dietary needs, travel notes, people you would love to see there."></textarea>
         </div>
-        <button class="submit-btn" type="submit">Send to Wayne &amp; Terina</button>
-        <p class="privacy-note">No payment yet. Once we have six couples confirmed, we send a secure deposit link.</p>
+        <button class="submit-btn" type="submit">Send to ${e(reg.contactLabel)}</button>
+        <p class="privacy-note">No payment yet. Once this ${e(optionWord)} is ready, we send a secure deposit link.</p>
       </form>
     </article>
   </section>`;
 }
 
 function quietForm(offering) {
+  const reg = registrationFor(offering);
   return `<section class="screen" id="screen-quiet">
     <article class="paper">
       ${backButton()}
       <h2 class="form-title">No shame in this.</h2>
-      <p class="form-subtitle">If finances are the only thing keeping you from being here, tell us. This goes only to Wayne and Terina.</p>
+      <p class="form-subtitle">If finances are the only thing keeping you from being here, tell us. This goes only to ${e(reg.contactLabel)}.</p>
       <form class="live-form" data-endpoint="/api/gear-quiet-cost" data-thanks="thanks-quiet">
         <input type="hidden" name="slug" value="${e(offering.slug)}">
         <input type="hidden" name="responseType" value="Quiet Cost">
-        ${sharedCoupleFields()}
-        <label class="field-label">Which weekend would work?</label>
+        ${participantFields(offering, { prefix: "quiet" })}
+        <label class="field-label">Which ${e(reg.optionWord || "weekend")} would work?</label>
         <div class="check-grid">
           <label class="check"><input type="radio" name="weekendChoice" value="Option 1"> <span>${e(offering.dateOptions[0].display)}</span></label>
           <label class="check"><input type="radio" name="weekendChoice" value="Option 2"> <span>${e(offering.dateOptions[1].display)}</span></label>
@@ -239,34 +292,61 @@ function quietForm(offering) {
         </div>
         <div class="field">
           <label class="field-label" for="possible">What feels possible?</label>
-          <textarea id="possible" name="note" class="field-textarea" placeholder="No wrong answer. Whatever you can share toward the $2,500."></textarea>
+          <textarea id="possible" name="note" class="field-textarea" placeholder="No wrong answer. Whatever you can share toward the ${dollars(offering.price)}."></textarea>
         </div>
-        <button class="submit-btn" type="submit">Send privately to Wayne &amp; Terina</button>
-        <p class="privacy-note">Only Wayne and Terina see this. Not visible to other couples.</p>
+        <button class="submit-btn" type="submit">Send privately to ${e(reg.contactLabel)}</button>
+        <p class="privacy-note">Only ${e(reg.contactLabel)} sees this. It is not visible to the group.</p>
       </form>
     </article>
   </section>`;
 }
 
+function singularUnit(offering) {
+  const unit = registrationFor(offering).capacityUnit || "people";
+  if (unit === "people") return "person";
+  if (unit.endsWith("ies")) return `${unit.slice(0, -3)}y`;
+  if (unit.endsWith("s")) return unit.slice(0, -1);
+  return unit;
+}
+
+function sponsorAmountOptions(offering) {
+  const deposit = Number(offering.deposit || 500);
+  const full = Number(offering.price || 2500);
+  const half = Math.round(full / 2);
+  const unit = singularUnit(offering);
+  const options = [
+    { amount: deposit, label: "deposit for one" },
+    { amount: half, label: `half a ${unit}`, selected: true },
+    { amount: full, label: `a full ${unit}` }
+  ];
+  return options
+    .map(
+      (item) => `<label class="radio-option${item.selected ? " selected" : ""}">
+        <input type="radio" name="sponsorAmount" value="${item.amount}"${item.selected ? " checked" : ""}>
+        <span class="radio-amount">${dollars(item.amount)}</span><span class="radio-label">${e(item.label)}</span>
+      </label>`
+    )
+    .join("");
+}
+
 function sponsorForm(offering) {
+  const reg = registrationFor(offering);
   return `<section class="screen" id="screen-sponsor">
     <article class="paper">
       ${backButton()}
       <h2 class="form-title">Thank you.</h2>
-      <p class="form-subtitle">Tell us how you would like to give and we will match it to a couple in need.</p>
+      <p class="form-subtitle">Tell us how you would like to give and we will match it with care.</p>
       <form class="live-form" data-endpoint="/api/gear-sponsor" data-thanks="thanks-sponsor">
         <input type="hidden" name="slug" value="${e(offering.slug)}">
         <input type="hidden" name="responseType" value="Sponsor">
-        ${sharedCoupleFields()}
+        ${participantFields(offering, { prefix: "sponsor", primaryLabel: "Your Name", secondaryLabel: "Spouse / Partner Name" })}
         <label class="field-label">Contribution</label>
         <div class="radio-group">
-          <label class="radio-option"><input type="radio" name="sponsorAmount" value="500"> <span class="radio-amount">$500</span><span class="radio-label">deposit for one</span></label>
-          <label class="radio-option selected"><input type="radio" name="sponsorAmount" value="1250" checked> <span class="radio-amount">$1,250</span><span class="radio-label">half a couple</span></label>
-          <label class="radio-option"><input type="radio" name="sponsorAmount" value="2500"> <span class="radio-amount">$2,500</span><span class="radio-label">a full couple</span></label>
+          ${sponsorAmountOptions(offering)}
         </div>
         <div class="field">
           <label class="field-label" for="sponsor-note">Optional note</label>
-          <textarea id="sponsor-note" name="note" class="field-textarea" placeholder="A blessing, a word of welcome, or anonymity preference."></textarea>
+          <textarea id="sponsor-note" name="note" class="field-textarea" placeholder="A name to nominate, a word of welcome, or anonymity preference."></textarea>
         </div>
         <button class="submit-btn gold" type="submit">Pledge Privately</button>
         <p class="privacy-note">No payment processed yet. We send a secure Stripe link after the match.</p>
@@ -276,26 +356,29 @@ function sponsorForm(offering) {
 }
 
 function questionForm(offering) {
+  const reg = registrationFor(offering);
   return `<section class="screen" id="screen-question">
     <article class="paper">
       ${backButton()}
       <h2 class="form-title">What is on your mind?</h2>
-      <p class="form-subtitle">Send it over. Wayne or Terina will reply personally, usually within a day.</p>
+      <p class="form-subtitle">Send it over. ${e(reg.contactLabel)} will reply personally.</p>
       <form class="live-form" data-endpoint="/api/gear-question" data-thanks="thanks-q">
         <input type="hidden" name="slug" value="${e(offering.slug)}">
         <input type="hidden" name="responseType" value="Question">
-        ${sharedCoupleFields()}
+        ${participantFields(offering, { prefix: "question", primaryLabel: "Your Name", secondaryLabel: "Spouse / Partner Name" })}
         <div class="field">
           <label class="field-label" for="questionText">Your Question</label>
           <textarea id="questionText" name="questionText" class="field-textarea" required placeholder="Ask away: logistics, flow, lodging, the work itself, anything."></textarea>
         </div>
-        <button class="submit-btn" type="submit">Send to Wayne &amp; Terina</button>
+        <button class="submit-btn" type="submit">Send to ${e(reg.contactLabel)}</button>
       </form>
     </article>
   </section>`;
 }
 
 function declineForm(offering) {
+  const reg = registrationFor(offering);
+  const futureLabel = reg.participantMode === "individual" ? "Keep me" : "Keep us";
   return `<section class="screen" id="screen-no">
     <article class="paper">
       ${backButton()}
@@ -314,7 +397,7 @@ function declineForm(offering) {
             <input id="declineEmail" name="email" type="email" class="field-input" placeholder="Optional">
           </div>
         </div>
-        <label class="check"><input type="checkbox" name="futureEventsOptIn" checked> <span>Keep us on the list for future Living Influence gatherings.</span></label>
+        <label class="check"><input type="checkbox" name="futureEventsOptIn" checked> <span>${e(futureLabel)} on the list for future ${e(offering.track || "Grab Another Gear")} gatherings.</span></label>
         <div class="field">
           <label class="field-label" for="declineNote">Anything you would like to share?</label>
           <textarea id="declineNote" name="declineNote" class="field-textarea" placeholder="Completely optional."></textarea>
@@ -325,12 +408,14 @@ function declineForm(offering) {
   </section>`;
 }
 
-function thanksScreens() {
+function thanksScreens(offering) {
+  const reg = registrationFor(offering);
+  const optionWord = reg.optionWord || "weekend";
   const screens = [
-    ["thanks-yes", "You are on the list.", "We will reach back out as soon as we have six couples confirmed for your weekend.", "Hold the dates. We will handle the rest."],
-    ["thanks-quiet", "Got it.", "Wayne and Terina will reach out personally within a day or two.", "No one else sees this. The door is open."],
+    ["thanks-yes", "You are on the list.", `We will reach back out as soon as this ${optionWord} is ready.`, "Hold the dates. We will handle the rest."],
+    ["thanks-quiet", "Got it.", `${reg.contactLabel} will reach out personally.`, "No one else sees this. The door is open."],
     ["thanks-sponsor", "Thank you.", "Your pledge is logged. We will match you with care and send the secure gift link.", "This is what makes a cohort what it is."],
-    ["thanks-q", "Sent.", "Wayne or Terina gets a note right away. Reply coming soon.", ""],
+    ["thanks-q", "Sent.", `${reg.contactLabel} gets a note right away. Reply coming soon.`, ""],
     ["thanks-no", "Thank you.", "We will keep you in the loop on what is coming next.", "The door stays open."]
   ];
   return screens
@@ -351,17 +436,22 @@ function thanksScreens() {
 }
 
 export function paymentPage({ offering, order, token }) {
+  const reg = registrationFor(offering);
   const [w1, w2] = offering.dateOptions;
   const chosen = order.weekendChoice === "Option 2" ? w2 : order.weekendChoice === "Either" ? null : w1;
+  const primaryName = order.hisName || "Friend";
+  const secondaryName = reg.secondaryEnabled === false ? "" : order.herName;
+  const checkoutLabel = reg.participantMode === "individual" ? "Secure My Spot" : "Secure Our Spot";
+  const addon = offering.addOn || null;
   const body = `<main class="frame payment-frame">
     <section class="screen active">
       <article class="paper">
         ${hero(offering, "Gear<span class=\"dot\"></span>Order")}
         <div class="payment-intro">
-          <div class="ask-title">${e(order.hisName || "Friend")}${order.herName ? ` &amp; ${e(order.herName)}` : ""}</div>
+          <div class="ask-title">${e(primaryName)}${secondaryName ? ` &amp; ${e(secondaryName)}` : ""}</div>
           <p class="form-subtitle">Your personalized Gear Order link is ready.</p>
           <div class="facts">
-            <div class="fact"><div class="fact-label">Weekend</div><div class="fact-value">${chosen ? e(chosen.display) : "Either weekend"}</div></div>
+            <div class="fact"><div class="fact-label">${e(reg.optionWord || "Weekend")}</div><div class="fact-value">${chosen ? e(chosen.display) : `Either ${e(reg.optionWord || "weekend")}`}</div></div>
             <div class="fact"><div class="fact-label">Investment</div><div class="fact-value">${dollars(offering.price)}</div></div>
           </div>
         </div>
@@ -369,13 +459,15 @@ export function paymentPage({ offering, order, token }) {
           <input type="hidden" name="token" value="${e(token)}">
           <label class="field-label">Choose payment plan</label>
           <div class="pay-options">
-            ${paymentOption("deposit-monthly", "$500 deposit + 3 monthly payments", "$500 today, then $667, $667, and $666", true)}
-            ${paymentOption("deposit-at-event", "$500 deposit + balance at check-in", "$500 today, $2,000 upon arrival")}
-            ${paymentOption("full", "Pay in full today", "$2,500 charged now")}
+            ${paymentOptions(offering)}
           </div>
-          <label class="check extra-line"><input type="checkbox" name="extraNight"> <span>Add the extra night - $250, Sunday breakfast included.</span></label>
+          ${
+            addon
+              ? `<label class="check extra-line"><input type="checkbox" name="extraNight"> <span>Add ${e(addon.label)} - ${dollars(addon.price)}${addon.description ? `, ${e(addon.description)}` : ""}.</span></label>`
+              : ""
+          }
           <div class="summary" id="payment-summary"></div>
-          <button class="submit-btn" type="submit">Secure Our Spot <span class="small" id="payment-due">$500 charged today via Stripe</span></button>
+          <button class="submit-btn" type="submit">${e(checkoutLabel)} <span class="small" id="payment-due">${dollars(offering.deposit)} charged today via Stripe</span></button>
           <p class="trust-line">Secure checkout powered by Stripe. Your spot is held when the deposit clears.</p>
         </form>
       </article>
@@ -387,6 +479,35 @@ export function paymentPage({ offering, order, token }) {
     data: { page: "payment", offering, order, token },
     bodyClass: "public-page"
   });
+}
+
+function installmentText(offering) {
+  const installments = Array.isArray(offering.installments) && offering.installments.length ? offering.installments : [];
+  if (installments.length) return installments.map((amount) => dollars(amount)).join(", ");
+  const balance = Number(offering.price || 0) - Number(offering.deposit || 0);
+  return dollars(balance);
+}
+
+function paymentOptions(offering) {
+  const deposit = Number(offering.deposit || 500);
+  const base = Number(offering.price || 2500);
+  const installmentCount = Array.isArray(offering.installments) ? offering.installments.length : Number(offering.installmentCount || 0);
+  const options = [];
+  if (installmentCount > 0) {
+    options.push(
+      paymentOption(
+        "deposit-monthly",
+        `${dollars(deposit)} deposit + ${installmentCount} monthly payments`,
+        `${dollars(deposit)} today, then ${installmentText(offering)}`,
+        true
+      )
+    );
+  }
+  options.push(
+    paymentOption("deposit-at-event", `${dollars(deposit)} deposit + balance at check-in`, `${dollars(deposit)} today, ${dollars(base - deposit)} upon arrival`, !options.length)
+  );
+  options.push(paymentOption("full", "Pay in full today", `${dollars(base)} charged now`));
+  return options.join("");
 }
 
 function paymentOption(value, title, subtitle, selected = false) {
@@ -412,13 +533,14 @@ export function invalidPaymentPage(offering, reason = "expired") {
 }
 
 export function successPage(offering) {
+  const reg = registrationFor(offering);
   const body = `<main class="frame">
     <article class="paper">
       ${hero(offering, "Confirmed<span class=\"dot\"></span>Gear<span class=\"dot\"></span>Order")}
       <div class="success-text">
         <h2 class="form-title center">You are in.</h2>
-        <p>Wayne and Terina have your Gear Order. A confirmation email is on the way.</p>
-        <p class="italic">We are grateful you are coming back to the mountains.</p>
+        <p>${e(reg.contactLabel)} has your Gear Order. A confirmation email is on the way.</p>
+        <p class="italic">${e(reg.caption)}</p>
         <a class="submit-btn link-btn" href="/gear/${e(offering.slug)}/rsvp">Back to the invitation</a>
       </div>
     </article>
@@ -492,7 +614,7 @@ export function adminPage({ offerings, offering, counts, groups, orders }) {
           .map(
             (item) => `<div class="admin-row">
               <span><strong>${e(item.name)}</strong><small>${e(item.status)} · /gear/${e(item.slug)}</small></span>
-              <a href="/gear/${e(item.slug)}/rsvp">View</a>
+              <a href="/gear/admin?slug=${e(item.slug)}">Manage</a>
             </div>`
           )
           .join("")}

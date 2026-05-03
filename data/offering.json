@@ -9,6 +9,30 @@
     "preheading": "TrueFace · Wilderness Cohort",
     "subtitle": "with Bill Thrall & Living Influence",
     "description": "A gathering for couples who walked the TrueFace Wilderness together, with new material from Bill Thrall and Grab Another Gear from Wayne and Terina Williams. Exquisite cuisine by Chef Casey Krafft. In the mountains of western Montana.",
+    "streams": [
+      { "label": "Living Influence", "teacher": "with Bill Thrall" },
+      { "label": "Grab Another Gear", "teacher": "with Wayne & Terina Williams" }
+    ],
+    "registration": {
+      "participantMode": "couple",
+      "primaryNameLabel": "His Name",
+      "secondaryNameLabel": "Her Name",
+      "secondaryEnabled": true,
+      "joinSectionLabel": "Yes, count us in",
+      "askTitle": "Let us know where you land.",
+      "askSubtitle": "No payment yet. Just a check-in, then we follow up personally.",
+      "quietTitle": "Yes - but we need to talk about cost",
+      "quietSubtitle": "Tell us quietly. We will find a way for you to be there.",
+      "sponsorTitle": "Yes - and we would like to sponsor another couple",
+      "sponsorSubtitle": "Help bring someone who could not otherwise come.",
+      "questionTitle": "I have a question first",
+      "declineTitle": "No - cannot make either weekend",
+      "optionWord": "weekend",
+      "capacityUnit": "couples",
+      "minimumPhrase": "six couples minimum",
+      "caption": "For the couples who walked the Wilderness together, come back to the mountains.",
+      "contactLabel": "Wayne and Terina"
+    },
     "dateOptions": [
       {
         "key": "Option 1",
@@ -49,5 +73,80 @@
     "refundPolicy": "Deposits are non-refundable but fully transferable to any future Gear Order within 12 months. Life happens - we will work with you.",
     "landingPageUrl": "https://grabanothergear.ai/gear/living-influence-reunion",
     "confirmationEmailTemplate": "Wayne and Terina have you on the list for {{weekend_choice}}. Your plan is {{plan_description}}. We will send final arrival details as the weekend gets closer."
+  },
+  {
+    "name": "THE PIT™",
+    "slug": "the-pit-2026",
+    "status": "Draft",
+    "offeringType": "Leadership Workshop",
+    "track": "Grab Another Gear",
+    "heroTitle": "THE PIT™",
+    "preheading": "Performance · Identity · Transformation",
+    "subtitle": "Stop long enough to go faster than you ever have.",
+    "description": "A three-day leadership workshop at Petty Creek Mountain Ranch where leaders stop long enough to redesign how they run. Built from Grab Another Gear, THE PIT turns the pit stop metaphor into a living operating system: identity first, architecture over discipline, ranch as curriculum, and AI as a multiplier of what only the leader can do.",
+    "streams": [
+      { "label": "Grab Another Gear", "teacher": "with Wayne Williams" },
+      { "label": "Petty Creek Mountain Ranch", "teacher": "Performance · Identity · Transformation" }
+    ],
+    "registration": {
+      "participantMode": "individual",
+      "primaryNameLabel": "Leader Name",
+      "secondaryNameLabel": "",
+      "secondaryEnabled": false,
+      "joinSectionLabel": "Yes, I am interested",
+      "askTitle": "Which PIT cohort fits this season?",
+      "askSubtitle": "No payment yet. This starts the conversation and helps Wayne shape the cohort.",
+      "quietTitle": "Interested - but I need to talk about cost",
+      "quietSubtitle": "Tell Wayne quietly. If this is the right room, we will talk through what is possible.",
+      "sponsorTitle": "I want to nominate or sponsor a leader",
+      "sponsorSubtitle": "Help bring a leader who needs the room but may not ask for it.",
+      "questionTitle": "I have a question first",
+      "declineTitle": "Not this season",
+      "optionWord": "cohort",
+      "capacityUnit": "leaders",
+      "minimumPhrase": "a focused cohort of 4-8 leaders",
+      "caption": "Stop long enough to go faster than you ever have.",
+      "contactLabel": "Wayne"
+    },
+    "dateOptions": [
+      {
+        "key": "Option 1",
+        "label": "September Cohort",
+        "shortLabel": "September 2026",
+        "start": "2026-09-01",
+        "end": "2026-09-30",
+        "display": "September 2026 Cohort",
+        "decisionDate": "2026-08-01"
+      },
+      {
+        "key": "Option 2",
+        "label": "October Cohort",
+        "shortLabel": "October 2026",
+        "start": "2026-10-01",
+        "end": "2026-10-31",
+        "display": "October 2026 Cohort",
+        "decisionDate": "2026-09-01"
+      }
+    ],
+    "location": "Petty Creek Mountain Ranch, Alberton, Montana",
+    "hosts": ["Wayne Williams", "Terina Williams"],
+    "featuredVendor": "Grab Another Gear",
+    "price": 6500,
+    "priceUnit": "per leader",
+    "deposit": 1500,
+    "installmentCount": 3,
+    "installments": [1667, 1667, 1666],
+    "capacityMin": 4,
+    "capacityMax": 8,
+    "addOn": {
+      "label": "Private strategy day",
+      "price": 2500,
+      "description": "Optional one-on-one architecture day with Wayne"
+    },
+    "arrivalTime": "Arrival day at 2:00 PM",
+    "departureTime": "Final morning after breakfast",
+    "refundPolicy": "Deposits are non-refundable but transferable to a future Gear Order within 12 months.",
+    "landingPageUrl": "https://grabanothergear.ai/gear/the-pit-2026",
+    "confirmationEmailTemplate": "Wayne has you on the list for {{weekend_choice}}. Your plan is {{plan_description}}. We will follow up with next steps for THE PIT."
   }
 ]

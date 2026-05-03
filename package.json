@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Grab Another Gear sponsored-event registration system for the Living Influence Reunion.",
+  "description": "Repeatable Grab Another Gear event registration and Gear Order system.",
   "scripts": {
     "dev": "node server.js",
     "start": "NODE_ENV=production node server.js",

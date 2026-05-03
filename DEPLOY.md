@@ -43,6 +43,7 @@ docker run --env-file .env -p 4173:4173 gag-gear-order-app
 
 - `/healthz`
 - `/gear/living-influence-reunion/rsvp`
+- `/gear/the-pit-2026/rsvp`
 - `/gear/admin/login`
 - `/sponsored-events`
 

@@ -1,6 +1,6 @@
 # Gear Order App
 
-Runnable registration system for the Living Influence Reunion.
+Repeatable registration system for Grab Another Gear events, retreats, and PIT cohorts.
 
 ## Run Locally
 
@@ -11,6 +11,7 @@ npm run dev
 Open:
 
 - RSVP: `http://localhost:4173/gear/living-influence-reunion/rsvp`
+- PIT: `http://localhost:4173/gear/the-pit-2026/rsvp`
 - Admin login: `http://localhost:4173/gear/admin/login`
 - Events index: `http://localhost:4173/sponsored-events`
 
@@ -38,13 +39,14 @@ The required Stripe webhook URL is:
 https://grabanothergear.ai/api/stripe-webhook
 ```
 
-## Add a New Offering
+## Add or Repeat an Offering
 
 Local mode:
 
 1. Add another object to `data/offering.json`.
 2. Use a lowercase kebab-case `slug`.
-3. Visit `/gear/{slug}/rsvp`.
+3. Set the `registration` labels for the audience, date type, capacity unit, and private/sponsor copy.
+4. Visit `/gear/{slug}/rsvp`.
 
 Notion mode:
 
@@ -53,7 +55,7 @@ Notion mode:
 3. Make sure `Slug` is lowercase kebab-case.
 4. Visit `/gear/{slug}/rsvp`.
 
-No code changes are required for a new offering.
+No code changes are required for a new offering when it follows this shape. THE PIT is included as the repeatable cohort example.
 
 ## Update Design Tokens
 
@@ -69,7 +71,13 @@ The public pages intentionally preserve the original letterpress invitation styl
 
 Operational email sending is in `src/integrations.js`.
 
-Payment confirmation copy is currently assembled in `server.js` in `sendConfirmationEmail()`. In Notion mode, the Offerings row can also carry a `Confirmation Email Template` field for future template expansion.
+Signup notifications and signup receipt emails are assembled in `server.js` in `sendSignupEmails()`. Payment confirmation copy is assembled in `sendConfirmationEmail()`. In Notion mode, the Offerings row can also carry a `Confirmation Email Template` field for future template expansion.
+
+## Where People Are Stored
+
+- Local/test mode stores responses in `data/orders.json`.
+- Production should use Notion by setting `DATA_MODE=notion` or `DATA_MODE=hybrid` and adding `NOTION_TOKEN`, `NOTION_OFFERINGS_DB_ID`, and `NOTION_ORDERS_DB_ID`.
+- The admin view is `/gear/admin/login`.
 
 ## API Surface
 
