@@ -245,6 +245,51 @@ a {
   margin: 20px 0;
 }
 
+.investment-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: -4px 0 22px;
+  padding: 10px;
+  border-top: 1px solid rgba(193, 89, 60, 0.16);
+  border-bottom: 1px solid rgba(193, 89, 60, 0.16);
+}
+
+.investment-item {
+  min-width: 0;
+  text-align: center;
+}
+
+.investment-item span,
+.investment-item small {
+  display: block;
+  color: var(--ink-soft);
+}
+
+.investment-item span {
+  font-family: "Fraunces", serif;
+  font-size: 9px;
+  font-weight: 560;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--teal-deep);
+}
+
+.investment-item strong {
+  display: block;
+  margin: 4px 0 1px;
+  font-family: "Fraunces", serif;
+  font-size: 20px;
+  font-weight: 560;
+  line-height: 1;
+  color: var(--orange-deep);
+}
+
+.investment-item small {
+  font-size: 12px;
+  line-height: 1.25;
+}
+
 .date-pill,
 .fact {
   padding: 13px 10px;
@@ -884,6 +929,7 @@ a {
   .streams,
   .date-pills,
   .facts,
+  .investment-strip,
   .field-row {
     grid-template-columns: 1fr;
   }

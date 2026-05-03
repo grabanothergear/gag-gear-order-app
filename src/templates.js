@@ -102,6 +102,31 @@ function datePills(offering) {
   </div>`;
 }
 
+function investmentStrip(offering) {
+  const addOn = offering.addOn;
+  return `<div class="investment-strip" aria-label="Event investment">
+    <div class="investment-item">
+      <span>Investment</span>
+      <strong>${dollars(offering.price)}</strong>
+      <small>${e(offering.priceUnit || "per registration")}</small>
+    </div>
+    <div class="investment-item">
+      <span>Deposit</span>
+      <strong>${dollars(offering.deposit)}</strong>
+      <small>after the cohort is confirmed</small>
+    </div>
+    ${
+      addOn
+        ? `<div class="investment-item">
+      <span>${e(addOn.label)}</span>
+      <strong>${dollars(addOn.price)}</strong>
+      <small>${e(addOn.description || "optional")}</small>
+    </div>`
+        : ""
+    }
+  </div>`;
+}
+
 function optionButton({ id, tone, title, subtitle, privateTag = false, full = false }) {
   return `<button class="option option-${tone}" type="button" data-choice="${e(id)}"${full ? " data-full=\"true\"" : ""}>
     <span class="option-icon" aria-hidden="true">${iconFor(tone)}</span>
@@ -133,6 +158,7 @@ export function rsvpPage(offering, counts) {
         ${hero(offering)}
         ${streams(offering)}
         ${datePills(offering)}
+        ${investmentStrip(offering)}
         <div class="ask">
           <div class="ask-eyebrow">Will You Join Us?</div>
           <div class="ask-title">${e(reg.askTitle)}</div>
