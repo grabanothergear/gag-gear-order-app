@@ -9,8 +9,8 @@ COPY . .
 
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
-ENV PORT=4173
+ENV PORT=10000
 
-EXPOSE 4173
+EXPOSE 10000
 
 CMD ["npm", "start"]

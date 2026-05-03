@@ -15,6 +15,8 @@ This app is a plain Node web service. The easiest deploy targets are Render, Rai
 5. For first test deploy, use:
    - `NODE_ENV=production`
    - `PUBLIC_BASE_URL=https://your-render-url.onrender.com`
+   - `HOST=0.0.0.0`
+   - `PORT=10000`
    - `DATA_MODE=local`
    - `ADMIN_EMAIL=wayne@grabanothergear.com`
    - `APP_SECRET=` a long random string
