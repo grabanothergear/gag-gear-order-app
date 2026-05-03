@@ -1,0 +1,15 @@
+{
+  "name": "gag-gear-order-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Grab Another Gear sponsored-event registration system for the Living Influence Reunion.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "NODE_ENV=production node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

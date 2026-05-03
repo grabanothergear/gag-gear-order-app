@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: gag-gear-order-app
+    env: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: APP_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: wayne@grabanothergear.com
+      - key: DATA_MODE
+        value: local

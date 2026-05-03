@@ -1,0 +1,53 @@
+[
+  {
+    "name": "Living Influence Reunion",
+    "slug": "living-influence-reunion",
+    "status": "Draft",
+    "offeringType": "Ranch Retreat",
+    "track": "Grab Another Gear",
+    "heroTitle": "Reunion",
+    "preheading": "TrueFace · Wilderness Cohort",
+    "subtitle": "with Bill Thrall & Living Influence",
+    "description": "A gathering for couples who walked the TrueFace Wilderness together, with new material from Bill Thrall and Grab Another Gear from Wayne and Terina Williams. Exquisite cuisine by Chef Casey Krafft. In the mountains of western Montana.",
+    "dateOptions": [
+      {
+        "key": "Option 1",
+        "label": "Weekend One",
+        "shortLabel": "July 9-11",
+        "start": "2026-07-09",
+        "end": "2026-07-11",
+        "display": "July 9-11, 2026",
+        "decisionDate": "2026-05-25"
+      },
+      {
+        "key": "Option 2",
+        "label": "Weekend Two",
+        "shortLabel": "August 20-22",
+        "start": "2026-08-20",
+        "end": "2026-08-22",
+        "display": "August 20-22, 2026",
+        "decisionDate": "2026-07-06"
+      }
+    ],
+    "location": "Petty Creek Mountain Ranch, Montana",
+    "hosts": ["Bill Thrall", "Wayne Williams", "Terina Williams"],
+    "featuredVendor": "Chef Casey Krafft",
+    "price": 2500,
+    "priceUnit": "per couple",
+    "deposit": 500,
+    "installmentCount": 3,
+    "installments": [667, 667, 666],
+    "capacityMin": 6,
+    "capacityMax": 8,
+    "addOn": {
+      "label": "Extra night",
+      "price": 250,
+      "description": "Sunday breakfast included"
+    },
+    "arrivalTime": "Thursday at 3:00 PM check-in",
+    "departureTime": "Saturday following dinner",
+    "refundPolicy": "Deposits are non-refundable but fully transferable to any future Gear Order within 12 months. Life happens - we will work with you.",
+    "landingPageUrl": "https://grabanothergear.ai/gear/living-influence-reunion",
+    "confirmationEmailTemplate": "Wayne and Terina have you on the list for {{weekend_choice}}. Your plan is {{plan_description}}. We will send final arrival details as the weekend gets closer."
+  }
+]
