@@ -70,6 +70,7 @@ function offeringFromPage(page) {
     preheading: propertyValue(p.Preheading) || "TrueFace · Wilderness Cohort",
     subtitle: propertyValue(p.Subtitle),
     description: propertyValue(p.Description),
+    specialNote: propertyValue(p["Text Invite — Warm"]) || propertyValue(p["Text Invite - Warm"]),
     dateOptions: [
       {
         key: "Option 1",

@@ -290,6 +290,33 @@ a {
   line-height: 1.25;
 }
 
+.special-note {
+  margin: 14px 0 22px;
+  padding: 14px 16px;
+  text-align: center;
+  border: 1px solid rgba(56, 134, 137, 0.2);
+  border-radius: 8px;
+  background: rgba(56, 134, 137, 0.08);
+}
+
+.special-note span {
+  display: block;
+  font-family: "Fraunces", serif;
+  font-size: 9px;
+  font-weight: 560;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--teal-deep);
+}
+
+.special-note p {
+  margin: 6px 0 0;
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--orange-deep);
+}
+
 .date-pill,
 .fact {
   padding: 13px 10px;

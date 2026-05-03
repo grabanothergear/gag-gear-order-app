@@ -127,6 +127,20 @@ function investmentStrip(offering) {
   </div>`;
 }
 
+function specialNote(offering) {
+  const note =
+    offering.specialNote ||
+    offering.registration?.specialNote ||
+    (offering.slug === "living-influence-reunion"
+      ? "We want to make it possible for everyone to come. Bill's wife, Grace, will be joining us!"
+      : "");
+  if (!note) return "";
+  return `<div class="special-note">
+    <span>A note from Wayne &amp; Terina</span>
+    <p>${e(note)}</p>
+  </div>`;
+}
+
 function optionButton({ id, tone, title, subtitle, privateTag = false, full = false }) {
   return `<button class="option option-${tone}" type="button" data-choice="${e(id)}"${full ? " data-full=\"true\"" : ""}>
     <span class="option-icon" aria-hidden="true">${iconFor(tone)}</span>
@@ -159,6 +173,7 @@ export function rsvpPage(offering, counts) {
         ${streams(offering)}
         ${datePills(offering)}
         ${investmentStrip(offering)}
+        ${specialNote(offering)}
         <div class="ask">
           <div class="ask-eyebrow">Will You Join Us?</div>
           <div class="ask-title">${e(reg.askTitle)}</div>
